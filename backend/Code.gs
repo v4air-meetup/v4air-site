@@ -25,7 +25,6 @@ function doPost(e) {
     var body = (e && e.postData && e.postData.contents) || '';
     if (body.length > MAX_BODY) return reply({ ok: false, error: 'too_large' });
     var req = JSON.parse(body);
-    if (req.hp) return reply({ ok: true, id: 'V4X-0000-0000', token: '' }); /* honeypot: pretend success, store nothing */
     if (req.action === 'load') return reply(load(req));
     if (req.action === 'save') return reply(save(req));
     return reply({ ok: false, error: 'bad_action' });
@@ -113,6 +112,8 @@ function save(req) {
        keep what the sheet already knows about them (decision, mailer columns, saved_at); the Worker does the same (nomineePlan) */
     var plan = req.form === 'B' && (req.final || rec.status === 'submitted') ? nomineePlan(created ? '' : id, answers.json.__cards || []) : null;
     rec.answers_json = JSON.stringify(answers.json);
+    /* hidden field filled: stored and flagged, the mailer skips the row until a person empties suspected_bot (see the Worker) */
+    if (req.hp) rec.suspected_bot = String(req.hp).slice(0, 200);
     /* GA4 client id (the _ga cookie value); joins a row to its traffic source in GA */
     if (typeof req.ga_cid === 'string' && /^[0-9.]{1,40}$/.test(req.ga_cid)) rec.ga_client_id = req.ga_cid;
     if (req.final) { rec.status = 'submitted'; if (!rec.submitted_at) rec.submitted_at = now; }
@@ -501,6 +502,7 @@ function mailRecords(form) {
     rec.id = String(g(r, 'response_id')); rec.status = g(r, 'status');
     rec.to = String(g(r, p + 'email') || '').trim(); rec.name = String(g(r, p + 'name') || '').trim();
     rec.saved = asDate(g(r, 'last_saved_at')); rec.sent = asDate(g(r, 'submitted_at')); rec.started = asDate(g(r, 'started_at'));
+    rec.bot = String(g(r, 'suspected_bot') || '').trim();
     rec.applicationId = form === 'B' ? String(g(r, 'B.application_id') || '').trim().toUpperCase() : '';
     return rec;
   });
@@ -514,6 +516,8 @@ function dueMail(cfg, log) {
   ['A', 'S', 'B', 'N'].forEach(function (f) { recs[f] = mailRecords(f); });
   var submitted = { A: {}, S: {} }, nominated = {};
   ['A', 'S'].forEach(function (f) { recs[f].forEach(function (r) { if (r.status === 'submitted') submitted[f][lower(r.to)] = true; }); });
+  var botNom = {}; /* nominees of a flagged nomination wait with it */
+  recs.B.forEach(function (r) { if (r.bot) botNom[r.id] = true; });
   recs.B.forEach(function (r) { if (r.status === 'submitted') { nominated[lower(r.to)] = true; if (r.applicationId) nominated[r.applicationId] = true; } });
   FLOWS.forEach(function (flow) {
     recs[flow.form].forEach(function (rec) {
@@ -535,6 +539,7 @@ function dueMail(cfg, log) {
       else if (cfg.only && !cfg.only(to)) it.skip = 'test mode: not on MAIL_ONLY';
       else if (TEST_ADDRESS.test(to)) it.skip = 'test address';
       else if (unsub[to] === 'test') it.skip = 'test address (tab Unsubscribed, source test)';
+      else if (rec.bot || (flow.form === 'N' && botNom[rec.nominationId])) it.skip = 'suspected robot: the hidden field was filled (column suspected_bot); check the row and empty that cell to send';
       else if (unsub[to] === 'bounced' || unsub[to] === 'complained') it.skip = 'paused: an earlier email ' + unsub[to] + ' (tab Unsubscribed)';
       else if (flow.kind !== 'confirm' && unsub[to]) it.skip = 'unsubscribed';
       else if (flow.kind !== 'confirm' && cfg.now >= DEADLINE) it.skip = 'after 15 January 2027: only confirmations';

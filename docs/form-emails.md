@@ -16,6 +16,7 @@ Reference for people and agents. The mailer is `sendMail` in `backend/Code.gs`; 
 | `{LINK}` | Applications and speakers: the personal link to their form. Nomination confirmation and nominate reminders: the nominate page. Nominee emails: the apply page. |
 | Required | Body has `{UNSUBSCRIBE_LINK}` and `{LINK}` (nominee emails: `{ACCEPT_LINK}` instead). Subject not empty. |
 | Broken text | That email is not sent; tab "Mail preview" (dry run) shows why. Doc unreadable: nothing is sent. |
+| Suspected robot | A form saved with the hidden anti-spam field filled is stored with that value in column `suspected_bot`. Nothing goes to that row (for a nomination, nor to its nominees) until a person checks it and empties the cell; autofill can fill the field for a real person. |
 | Late variant | Tab "<name> (late)", optional. Used when the email goes out more than 3 days after the form was sent or last saved. |
 
 Tab names the mailer uses, in priority order (one email per person per day: the first one due goes). `kind` is the value for `MAIL_KINDS`.

@@ -98,7 +98,7 @@ export function checkRow(run, { head, rows }) {
   let json = {}; try { json = JSON.parse(row.answers_json || '{}'); } catch (e) { bad.push('answers_json is not JSON'); }
   const keyRe = run.form === 'A' ? /^A[1-8]\./ : /^B\./;
   let n = 0;
-  const NOT_DATA = new Set(['website', 'theme-switch']); /* honeypot and page controls, never stored */
+  const NOT_DATA = new Set(['v4air_hpx', 'theme-switch']); /* honeypot and page controls, never stored */
   for (const [k, want] of Object.entries(run.dom)) {
     if (NOT_DATA.has(k) || /^(type\d+|c\d+-)/.test(k)) continue; /* nomination cards travel as __cards, checked in Nominees */
     if (!keyRe.test(k)) { bad.push(`${k}: field name the backend does not accept, so it is never stored`); continue; }

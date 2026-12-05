@@ -34,6 +34,9 @@ jobs:
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: Forms mailer test (dry run, redirect, live, retries; nothing is sent)
         run: npm run mail
+      - name: Hidden-field test (a filled hidden field is stored and flagged, never dropped)
+        if: always()
+        run: npm run honeypot
       - name: Forms data test (answers land in the right Sheet columns, old data unchanged)
         if: always()
         run: npm run forms
