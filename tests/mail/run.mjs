@@ -377,16 +377,39 @@ const by = (rs, id) => rs.filter(r => r.response_id === id);
 }
 /* 16. quiet hours: outside 08-20 Prague time only confirmations go; the rest waits for the morning */
 {
-  const clock = { now: Date.parse('2026-11-20T22:30:00Z') }; /* 23:30 in Prague */
+  /* tonight 22:30 UTC (23:30 or 00:30 in Prague): the sample rows are dated from the real today, so the clock is too */
+  const NIGHT = (() => { const d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 22, 30); })();
+  const clock = { now: NIGHT };
   const t = setup({ EMAIL_ENABLED: 'true', MAIL_MODE: 'live', UNSUB_SECRET: 's', RESEND_API_KEY: 'k', MAIL_QUIET_HOURS: '', MAIL_START: '2026-11-01T00:00:00Z' }, { clock });
   t.run(); t.run();
   const night = t.sent.map(m => m.to[0]);
   check('quiet hours (default 8-20): at night confirmations go, the draft reminder waits', night.includes('new@uni.cz') && !night.includes('draft@uni.cz'), night);
   check('quiet hours: a held email is not logged as failed', !rows(t.book, 'Email log').some(r => r.status === 'failed'), '');
-  clock.now = Date.parse('2026-11-21T07:05:00Z'); t.run(); /* 08:05 in Prague */
+  clock.now = NIGHT + (8 * 60 + 35) * 60e3; t.run(); /* 08:05 or 09:05 in Prague */
   check('quiet hours: in the morning the reminder goes', t.sent.some(m => m.to[0] === 'draft@uni.cz'), t.sent.map(m => m.to[0]));
-  const d = setup({ MAIL_QUIET_HOURS: '', MAIL_START: '2026-11-01T00:00:00Z' }, { clock: { now: Date.parse('2026-11-20T22:30:00Z') } }); d.run();
+  const d = setup({ MAIL_QUIET_HOURS: '', MAIL_START: '2026-11-01T00:00:00Z' }, { clock: { now: NIGHT } }); d.run();
   check('quiet hours: the preview gives the reason', by(rows(d.book, 'Mail preview'), 'V4A-DRF1-AAAA').some(r => /quiet hours: waits until 08:00/.test(r.skip_reason)), by(rows(d.book, 'Mail preview'), 'V4A-DRF1-AAAA'));
+}
+/* 17. suspected robots: a row whose hidden field was filled gets nothing, nor do its nominees, until a person empties suspected_bot */
+{
+  const H = HEAD.concat(['suspected_bot']), BH = ['response_id', 'token_hash', 'status', 'started_at', 'last_saved_at', 'submitted_at', 'screen', 'answers_json', 'B.name', 'B.email', 'B.application_id', 'suspected_bot'];
+  const NH = ['nomination_id', 'application_id', 'nominator_name', 'nominator_email', 'n', 'type', 'name', 'contact', 'affiliation', 'why', 'saved_at'];
+  const now = serial(new Date());
+  const seed = book => {
+    book.seed('Applications', H, [['V4A-BOT1-AAAA', 'h1', 'submitted', now, now, now, '', '{}', 'Ivo', 'flagged@uni.cz', 'https://example.org'],
+                                  ['V4A-OKAY-AAAA', 'h2', 'submitted', now, now, now, '', '{}', 'Ola', 'fine@uni.cz', '']]);
+    book.seed('Speakers', HEAD, []);
+    book.seed('Nominations', BH, [['V4N-BOT2-AAAA', 'h3', 'submitted', now, now, now, '', '{}', 'Bob', 'nominator@uni.cz', '', 'x']]);
+    book.seed('Nominees', NH, [['V4N-BOT2-AAAA', '', 'Bob', 'nominator@uni.cz', 1, 'researcher', 'Nia', 'nominee@uni.cz', 'U', 'W', now]]);
+  };
+  const t = setup({ EMAIL_ENABLED: 'true', MAIL_MODE: 'live', UNSUB_SECRET: 's', RESEND_API_KEY: 'k' }, { seed });
+  t.run(); t.run();
+  const to = t.sent.map(m => m.to[0]);
+  check('suspected robot: nothing to the flagged applicant, the nominator or the nominee; the normal row is confirmed', to.includes('fine@uni.cz') && !to.some(x => /flagged|nominator|nominee/.test(x)), to);
+  const tab = t.book.tab('Applications'), col = tab.rows[0].indexOf('suspected_bot');
+  tab.rows.find(r => r[0] === 'V4A-BOT1-AAAA')[col] = '';
+  t.run();
+  check('suspected robot: once a person empties the cell, the confirmation goes', t.sent.some(m => m.to[0] === 'flagged@uni.cz'), t.sent.map(m => m.to[0]));
 }
 console.log(fails ? fails + ' failed' : 'all passed');
 process.exit(fails ? 1 : 0);

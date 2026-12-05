@@ -370,7 +370,7 @@
   <div class="panel">
     <div class="err-summary" id="err-summary" role="alert" tabindex="-1"></div>
     <form id="form" novalidate onsubmit="return false">
-    <input type="text" name="website" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+    <input type="text" name="v4air_hpx" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 
     <!-- INTRO -->
     <!-- 09.11.2026: consolidated intro (redesign doc, point 20 round 3) -->
@@ -1591,7 +1591,7 @@
   (function () {
     var form = $('#form'), last = {};
     function key(el) {
-      var n = el.name || ''; if (!n || n === 'website') return '';
+      var n = el.name || ''; if (!n || n === 'v4air_hpx') return '';
       if (el.type === 'checkbox') { var i = n.lastIndexOf('.'); return i > 2 ? n.slice(0, i) : n; }
       return n;
     }

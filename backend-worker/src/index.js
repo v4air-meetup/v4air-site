@@ -26,7 +26,6 @@ export default {
       const body = await request.text();
       if (body.length > MAX_BODY) return json({ ok: false, error: 'too_large' }, cors);
       const req = JSON.parse(body);
-      if (req.hp) return json({ ok: true, id: 'V4X-0000-0000', token: '' }, cors); /* honeypot */
       if (req.file || req.removeFile) return json({ ok: false, error: 'use_gas' }, cors); /* uploads go to Apps Script */
       const g = new Sheets(env);
       if (req.action === 'load') return json(await load(g, req), cors);
@@ -250,6 +249,9 @@ async function save(g, req) {
   let plan = null;
   if (req.form === 'B' && (req.final || old.status === 'submitted')) plan = await nomineePlan(g, row ? id : '', answers.json.__cards || []);
   set.answers_json = JSON.stringify(answers.json);
+  /* hidden field filled: a robot, or a person whose autofill filled it (29 Nov 2026 an applicant lost his whole application
+     to the old fake success). Stored and flagged; the mailer skips the row until a person empties suspected_bot. */
+  if (req.hp) set.suspected_bot = cellText(String(req.hp).slice(0, 200));
   if (typeof req.ga_cid === 'string' && /^[0-9.]{1,40}$/.test(req.ga_cid)) set.ga_client_id = "'" + req.ga_cid; /* text, or Sheets rounds it as a number */
   if (req.final) { set.status = 'submitted'; if (!old.submitted_at) set.submitted_at = now; }
   Object.assign(set, answers.flat);
