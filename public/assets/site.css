@@ -8692,6 +8692,7 @@ h2,
 html.js .reveal { opacity: 0; transform: translateY(22px); transition: none; }
 html.js .reveal-yes { transform: translateY(18px); }
 html.nav-entrance .nav2-links > span { display: inline-block; opacity: 0; filter: blur(4px); transform: translateY(-12px); }
+html.nav-entrance .nav-right > .nav-social { opacity: 0; filter: blur(4px); transform: translateY(-12px); }
 /* later pages of a visit: the bar is drawn in its settled state before site.js runs (no replay) */
 html.js:not(.nav-entrance) .nav2 .brand-words { width: auto; opacity: 1; }
 html.js:not(.nav-entrance) .nav2 .air-r { display: none; }
@@ -8762,4 +8763,48 @@ h3, .stage-lead, .stage-col h3, .lay-card h3, .lay-col h3, .yes-line, .who-yes .
     white-space: normal;
     text-align: center;
   }
+}
+/* Social icons in the top bar (wide screens) and in the phone menu */
+.nav-social {
+  display: none;
+  align-items: center;
+  gap: 0.9rem;
+  padding-right: 1.1rem;
+  border-right: 1px solid var(--line);
+}
+@media (width>=1100px) {
+  .nav-right > .nav-social {
+    display: inline-flex;
+  }
+}
+.nav-social a {
+  color: #e9f1f0d9;
+  display: inline-flex;
+  transition: color 0.2s;
+}
+.nav2:not([data-scrolled="true"]) .nav-social {
+  border-right-color: #e9f1f059;
+}
+.nav2[data-scrolled="true"] .nav-social a,
+.nav-menu-panel .nav-social a {
+  color: var(--text-2);
+}
+.nav-social a:hover,
+.nav-social a:focus-visible,
+.nav2[data-scrolled="true"] .nav-social a:hover {
+  color: var(--teal);
+}
+.nav-menu-panel .nav-social {
+  display: flex;
+  gap: 1.4rem;
+  padding: 0.9rem 0 0.2rem;
+  border: 0;
+}
+.nav-menu-panel .nav-social a {
+  border: 0;
+  padding: 0;
+}
+.nav-menu-panel .nav-social svg {
+  width: 22px;
+  height: 22px;
 }
