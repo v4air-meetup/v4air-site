@@ -42,3 +42,5 @@ The photos in `public/assets/kostelec/` are resized copies of these Wikimedia Co
 The hero images (`castle-day*.jpg`, `castle-dusk*.jpg`) and the castle silhouette come from the V4AIR project's own materials.
 
 Partner university logos are trademarks of their respective institutions, used to acknowledge project partnership.
+
+The social network icons in the page footers and the follow window on /apply/ are from [Bootstrap Icons](https://icons.getbootstrap.com) 1.13.2, MIT licence. The logos themselves are trademarks of Instagram, LinkedIn, Facebook and Bluesky.

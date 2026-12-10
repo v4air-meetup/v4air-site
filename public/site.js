@@ -127,7 +127,7 @@
       ;['mouseleave', 'blur'].forEach(function (ev) { brand.addEventListener(ev, function () { hovered = false; paintBrand() }) })
     }
     /* links: AnimatedGroup stagger (0.07 s apart, 0.05 s start; Motion's default spring for y, 0.3 s tween for opacity and blur) */
-    var linkSpans = $$('.nav2-links > span')
+    var linkSpans = $$('.nav2-links > span, .nav-right > .nav-social')
     if (linkSpans.length && !entrance) M.animate(linkSpans, { opacity: 1, y: 0, filter: 'blur(0px)' }, NOW_T)
     else if (linkSpans.length) {
       M.animate(linkSpans, { opacity: [0, 1], y: [-12, 0], filter: ['blur(4px)', 'blur(0px)'] }, {
