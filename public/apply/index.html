@@ -872,6 +872,17 @@
         <textarea id="A8.questions" name="A8.questions" style="min-height:100px" data-soft="1000"></textarea>
         <p class="counter" data-counter-for="A8.questions">0 / 1,000 characters</p>
       </div>
+      <!-- 10.12.2026: attendance commitment, wording from CRM decision "Application adds attendance commitment checkbox" (Peter's note).
+           Paid variant for applicants outside the partner universities, free variant for partner-university applicants (no fee). -->
+      <div class="q" data-q="A8.commit" id="commit-q">
+        <span class="qlabel">Your commitment</span>
+        <p class="hint">V4AIR has no fixed programme. The organisers build the programme around the accepted participants, to the best of their ability. Participants who cancel more than 1 week after acceptance negatively affect the experience of other participants.</p>
+        <label class="opt"><input type="checkbox" name="A8.commit"><span><span id="commit-paid">If I am accepted, I commit to being a V4AIR participant and attending in Kostelec nad Černými lesy on 28-30 April 2027 and to paying the participation fee by the deadline in my acceptance email. If my plans change and I am unable to attend, I will tell the organisers within 1 week of receiving my acceptance email, or as soon as I know if it happens later.</span><span id="commit-free" class="hid">If I am accepted, I commit to being a V4AIR participant and attending in Kostelec nad Černými lesy on 28-30 April 2027 and to confirming my attendance within 1 week of receiving my acceptance email. If my plans change after that, I will tell the organisers as soon as I know.</span></span></label>
+        <label class="field-label" for="A8.commit_name">Type your full name to confirm</label>
+        <input type="text" id="A8.commit_name" name="A8.commit_name" autocomplete="name">
+        <input type="hidden" name="A8.commit_version" value="">
+        <p class="err-msg">Tick the box and type your full name to confirm. If you changed your institution, tick the box again: the text above has changed.</p>
+      </div>
       <div class="q" data-q="A8.consent">
         <span class="qlabel">Privacy</span>
         <p class="hint">Charles University processes your answers to select participants, build the programme and contact you about the meetup. The <a href="../policy/privacy/" target="_blank" rel="noopener">privacy notice</a> explains what we keep, why, and for how long.</p>
@@ -1341,7 +1352,17 @@
     var on = !!yes && yes.value === 'yes', part = on && !!sc && sc.value === 'part';
     $('#funding-reveal').classList.toggle('hid', !on); if (!on) clearIn($('#funding-reveal'));
     $('#funding-part').classList.toggle('hid', !part); if (!part) clearIn($('#funding-part'));
+    applyCommit(partner);
   }
+  /* Commitment text: partner-university applicants pay no fee, so they get the free variant.
+     A8.commit_version records the variant shown when the box was ticked; if the institution changes afterwards,
+     the validator asks for the tick again so the stored version always matches the text the person confirmed. */
+  function commitVariant() { return $('#commit-paid').classList.contains('hid') ? 'free-v1' : 'paid-v1'; }
+  function applyCommit(partner) {
+    $('#commit-paid').classList.toggle('hid', partner);
+    $('#commit-free').classList.toggle('hid', !partner);
+  }
+  $('input[name="A8.commit"]').addEventListener('change', function (e) { $('input[name="A8.commit_version"]').value = e.target.checked ? commitVariant() : ''; });
   $$('input[name="A8.own_funding"], input[name="A8.own_funding_scope"]').forEach(function (r) { r.addEventListener('change', applyFunding); });
 
   /* the fee table is copied from /pricing/ (#entrance-fee table), the single place where prices are written */
@@ -1500,6 +1521,11 @@
       if (!sc) return 'Self-funding';
       if (sc.value === 'part' && !checkedIn('#funding-part input[type=checkbox]', q)) return 'Self-funding';
       return '';
+    },
+    'A8.commit': function (q) {
+      var cb = $('input[name="A8.commit"]');
+      if (cb.checked && $('input[name="A8.commit_version"]').value !== commitVariant()) cb.checked = false; /* text changed since the tick */
+      return (cb.checked && $('#A8\\.commit_name').value.trim()) ? '' : 'Your commitment';
     },
     'A8.consent': function (q) { return $('input[name="A8.consent"]').checked ? '' : 'Privacy notice'; }
   };
