@@ -872,17 +872,6 @@
         <textarea id="A8.questions" name="A8.questions" style="min-height:100px" data-soft="1000"></textarea>
         <p class="counter" data-counter-for="A8.questions">0 / 1,000 characters</p>
       </div>
-      <!-- 10.12.2026: attendance commitment, wording from CRM decision "Application adds attendance commitment checkbox" (Peter's note).
-           Paid variant for applicants outside the partner universities, free variant for partner-university applicants (no fee). -->
-      <div class="q" data-q="A8.commit" id="commit-q">
-        <span class="qlabel">Your commitment</span>
-        <p class="hint">V4AIR has no fixed programme. The organisers build the programme around the accepted participants, to the best of their ability. Participants who cancel more than 1 week after acceptance negatively affect the experience of other participants.</p>
-        <label class="opt"><input type="checkbox" name="A8.commit"><span><span id="commit-paid">If I am accepted, I commit to being a V4AIR participant and attending in Kostelec nad Černými lesy on 28-30 April 2027 and to paying the participation fee by the deadline in my acceptance email. If my plans change and I am unable to attend, I will tell the organisers within 1 week of receiving my acceptance email, or as soon as I know if it happens later.</span><span id="commit-free" class="hid">If I am accepted, I commit to being a V4AIR participant and attending in Kostelec nad Černými lesy on 28-30 April 2027 and to confirming my attendance within 1 week of receiving my acceptance email. If my plans change after that, I will tell the organisers as soon as I know.</span></span></label>
-        <label class="field-label" for="A8.commit_name">Type your full name to confirm</label>
-        <input type="text" id="A8.commit_name" name="A8.commit_name" autocomplete="name">
-        <input type="hidden" name="A8.commit_version" value="">
-        <p class="err-msg">Tick the box and type your full name to confirm. If you changed your institution, tick the box again: the text above has changed.</p>
-      </div>
       <div class="q" data-q="A8.consent">
         <span class="qlabel">Privacy</span>
         <p class="hint">Charles University processes your answers to select participants, build the programme and contact you about the meetup. The <a href="../policy/privacy/" target="_blank" rel="noopener">privacy notice</a> explains what we keep, why, and for how long.</p>
@@ -894,6 +883,17 @@
         <span class="qlabel">Photos and videos <span class="opt-mark">(optional)</span></span>
         <p class="hint">We take photos and videos at the meetup to document it and to present it on v4air.eu, on our social media and in reports to the International Visegrad Fund. Your answer does not affect your application. You can withdraw this consent at any time by writing to gdpr@natur.cuni.cz.</p>
         <label class="opt"><input type="checkbox" name="A8.photo_consent"><span>I consent to photos and videos of me being taken at the meetup and used for these purposes, as described in the privacy notice.</span></label>
+      </div>
+      <!-- 10.12.2026: attendance commitment, last item of the form (Peter, 10.12.2026); wording from CRM decision "Application adds attendance commitment checkbox" (Peter's note).
+           Paid variant for applicants outside the partner universities, free variant for partner-university applicants (no fee). -->
+      <div class="q" data-q="A8.commit" id="commit-q">
+        <span class="qlabel">Your commitment</span>
+        <p class="hint">V4AIR has no fixed programme. The organisers build the programme around the accepted participants, to the best of their ability. Participants who cancel more than 1 week after acceptance negatively affect the experience of other participants.</p>
+        <label class="opt"><input type="checkbox" name="A8.commit"><span><span id="commit-paid">If I am accepted, I commit to being a V4AIR participant and attending in Kostelec nad Černými lesy on 28-30 April 2027 and to paying the participation fee by the deadline in my acceptance email. If my plans change and I am unable to attend, I will tell the organisers within 1 week of receiving my acceptance email, or as soon as I know if it happens later.</span><span id="commit-free" class="hid">If I am accepted, I commit to being a V4AIR participant and attending in Kostelec nad Černými lesy on 28-30 April 2027 and to confirming my attendance within 1 week of receiving my acceptance email. If my plans change after that, I will tell the organisers as soon as I know.</span></span></label>
+        <label class="field-label" for="A8.commit_name">Type your full name to confirm</label>
+        <input type="text" id="A8.commit_name" name="A8.commit_name" autocomplete="name">
+        <input type="hidden" name="A8.commit_version" value="">
+        <p class="err-msg">Tick the box and type your full name to confirm. If you changed your institution, tick the box again: the text above has changed.</p>
       </div>
     </section>
 
