@@ -30,11 +30,12 @@ CODE = re.compile(r'^[a-z0-9]{4}-[a-z0-9]{4}$')
 
 # White QR box in each base image, measured once (left, top, right, bottom in pixels).
 TEMPLATES = {
-    # scale: output size relative to the base image (the portrait is upscaled so its QR code stays sharp when enlarged)
-    '': {'file': 'portrait.jpg', 'box': (1118, 1307, 1266, 1454), 'medium': 'share', 'campaign': 'email3', 'scale': 2},
-    '-banner': {'file': 'banner.jpg', 'box': (2296, 747, 2452, 903), 'medium': 'forward', 'campaign': 'email6', 'scale': 1},
+    # scale: output size relative to the base image. Both bases are rendered at their output size
+    # (portrait 2694 x 3368 since 12.12.2026), so text and logos are never enlarged.
+    # corner: inset that keeps the box's rounded corners (clear only inside it).
+    '': {'file': 'portrait.jpg', 'box': (2235, 2615, 2531, 2908), 'medium': 'share', 'campaign': 'email3', 'scale': 1, 'corner': 12},
+    '-banner': {'file': 'banner.jpg', 'box': (2296, 747, 2452, 903), 'medium': 'forward', 'campaign': 'email6', 'scale': 1, 'corner': 6},
 }
-CORNER = 6  # keep the box's rounded corners: clear only inside this inset
 
 
 def link(code, medium, campaign):
@@ -58,7 +59,7 @@ def render(code, out_dir):
         if k != 1:
             base = base.resize((base.width * k, base.height * k), Image.LANCZOS)
         l, top, r, b = (v * k for v in t['box'])
-        c = CORNER * k
+        c = t['corner'] * k
         base.paste((255, 255, 255), (l + c, top + c, r - c, b - c))  # clear the old code
         m = qr_matrix(link(code, t['medium'], t['campaign']))
         n = len(m)
